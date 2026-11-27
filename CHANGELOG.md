@@ -35,6 +35,9 @@ a new tool, compatible with maps that keep the earlier fields. **Local candidate
   forbidden symbol, order and repetition, verdict and diagnosis, length, unknown field).
 
 ### Changed
+- `valida_wire.py` (review of the profiles, CR-033, B3): one Wire form shared with the environment hook. The sender must be one of `mittenti` of `wire.json` (`coordinator`, `interprete`); `!`, `!!` and the other forbidden symbols are no longer searched inside code and inside quoted words (`"…"`, `«…»`), so the Human Manager's words pass as written; the error for a wrong order lists the field order; the registry is found next to the tool (`_strumenti/`), in a project kit (`tools/` beside `role-profiles/`) or through `EIRAMAN_WIRE`. It exposes `intestazione()` for `registra_agente.py`. The tool is also shipped with the AI Coordinator tools of the registry (`controllore/tools/`) and in the kit.
+- `tests/test_valida_wire.py`: 15 cases (adds uppercase header, unknown sender, numbered answers in one field, prose and `Q1:` lines, `!` inside quotes, and a check that the examples of the registry `wire.json` pass).
+- `attiva_profilo.py`: a profile MAY declare `seniority.rivisto_da`; section 10 then says where the work of the role goes («Il lavoro di questo ruolo va …») instead of the reviewer one level up (decision 4 of the review of the profiles: reports of the AI Reviewer and of the Security Officer reach the Human Manager unfiltered).
 - `tests/test_valida_profilo.py`: the fallback tests drop `assegnazione` from the copied map and no longer fix the
   model configurations, so they hold with the map 0.3.0 and with earlier maps (run with the candidate registry and
   with registry 0.11.0: OK).

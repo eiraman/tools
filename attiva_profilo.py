@@ -58,11 +58,11 @@ def tabella_ruolo(p):
         c = cfg(t["seniority"])
         righe.append(f"| {cell(t['id'])} | {cell(t['task'])} | {cell(t.get('deliverable'))} | {t['seniority']} {LIV[t['seniority']]['nome']} | "
                      f"{cell(t.get('tipo'))} | {cell(t.get('oracolo'))} | {'sì' if t.get('classe_rischio') else 'no'} | {c[0]} | {c[1]} | {c[2]} |")
-    rv = revisore(lv)
+    rv = s.get("rivisto_da") or revisore(lv)  # il profilo può dichiarare chi riceve il suo lavoro (rapporti senza filtro)
     rv_txt = f"**{rv} {LIV[rv]['nome']}**" if rv in LIV else f"**{rv}**"
     testa = (f"Livello del ruolo: **{lv} {LIV[lv]['nome']}**. Il Coordinatore AI attiva ogni run al livello del ruolo, o al gradino che la "
              f"promozione assegna secondo la causa registrata del fallimento (scala in `_seniority/SENIORITY.md`); la promozione è una rara eccezione. "
-             f"Un task fuori catalogo si esegue al livello del ruolo. Chi rivede questo lavoro lavora un livello sopra: {rv_txt}; "
+             f"Un task fuori catalogo si esegue al livello del ruolo. {('Chi rivede questo lavoro lavora un livello sopra: ' + rv_txt) if not s.get('rivisto_da') else ('Il lavoro di questo ruolo va ' + rv_txt)}; "
              f"per i task della classe di rischio la revisione è sempre completa e su un modello diverso, per gli altri può essere a campione. "
              f"Configurazioni dalla mappa `_seniority/seniority.json` (versione {SEN['versione']}), da riverificare a ogni cambio di modello.")
     return testa + "\n\n" + "\n".join(righe)
