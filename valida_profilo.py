@@ -9,7 +9,7 @@ corrente, risalendo dalla cartella dello strumento fino alla radice del reposito
 dalla variabile EIRAMAN_DENY_FILE. Se manca, restano attivi i soli pattern generici."""
 import json, os, re, sys
 
-__version__ = "0.4.0"
+__version__ = "0.5.0"
 
 SEZIONI = ["Identità e scopo", "Competenze di base e metodologie", "Responsabilità", "Azioni consentite",
            "Azioni vietate", "Regole di comunicazione", "Repository documentale", "Limiti dichiarati",
@@ -104,6 +104,19 @@ def check(d):
         if not c.get("task") or not c.get("deliverable"): err.append(f"profilo.json: task «{c.get('id')}» senza descrizione o deliverable")
     s = p.get("seniority") or {}
     if s.get("minima") not in LIV or s.get("massima") not in LIV: err.append("profilo.json: seniority minima/massima non valide")
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import attiva_profilo as _ap
+        ruolo = _ap.per_ruolo()
+    except Exception:
+        ruolo = False
+    if ruolo:  # registro 0.12.0 (CR-033): livello per ruolo, tipo, oracolo e classe di rischio per task
+        if s.get("ruolo") not in LIV: err.append("profilo.json: `seniority.ruolo` mancante o non valido")
+        for c in p.get("catalogo", []):
+            if c.get("seniority") != s.get("ruolo"): err.append(f"profilo.json: task «{c.get('id')}» a {c.get('seniority')}, diverso dal livello del ruolo {s.get('ruolo')}")
+            if c.get("tipo") not in _ap.TIPI: err.append(f"profilo.json: task «{c.get('id')}» senza `tipo` valido (procedura, esperienza, nuovo)")
+            if c.get("oracolo") not in _ap.ORACOLI: err.append(f"profilo.json: task «{c.get('id')}» senza `oracolo` valido (deterministico, test, rubrica, nessuno)")
+            if type(c.get("classe_rischio")) is not bool: err.append(f"profilo.json: task «{c.get('id')}» senza `classe_rischio` (true o false)")
     sez10 = t.split("Catalogo dei task e Seniority Digitale")[-1]
     m10 = re.search(r"<!-- catalogo:inizio -->\n(.*?)\n<!-- catalogo:fine -->", sez10, re.S)
     if not m10: err.append("PROFILO.md: sezione 10 senza tabella generata (eseguire attiva_profilo.py --scrivi-catalogo)")

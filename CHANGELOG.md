@@ -13,6 +13,36 @@ repository share one version, exposed as `__version__` and by `--version`.
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-11-27
+
+Scope: Change Request CR-033 of the method project (Digital Seniority as a pyramid, decisions D11-D23). Written
+against: The Eiraman Guide 1.0.0-rc.7 (local candidate, RFC 0007). Depends on: role-profiles 0.12.0 (local
+candidate, map `_seniority/seniority.json` 0.3.0 and `_dialetto/wire.json` 0.2.0). Version bump: MINOR: new checks and
+a new tool, compatible with maps that keep the earlier fields. **Local candidate, not released.**
+
+### Added
+- `valida_wire.py`: deterministic format check of Eiraman Wire messages against `_dialetto/wire.json` (header, fields
+  and their order, verdicts, diagnosis codes, forbidden symbols such as `!` and `!!`, length caps). A message that
+  fails is not delivered (Guide §12, «Messages between agents»).
+- `attiva_profilo.py`: with a map that declares `"assegnazione": "ruolo"`, section 10 states the level of the role,
+  the reviewer one level up (`rivisto_da`), the rule for the risk class and the rarity of promotion, and adds the
+  columns type, oracle and risk class. The level argument accepts `ruolo` (the level of the role).
+- `valida_profilo.py`: with such a map, every profile needs `seniority.ruolo`; every task needs `seniority` equal to
+  the level of the role, `tipo` (procedura, esperienza, nuovo), `oracolo` (deterministico, test, rubrica, nessuno)
+  and `classe_rischio` (true or false).
+
+- `tests/test_valida_wire.py`: nine cases for the Wire format check (valid message, header, `!!`, `!` inside code,
+  forbidden symbol, order and repetition, verdict and diagnosis, length, unknown field).
+
+### Changed
+- `tests/test_valida_profilo.py`: the fallback tests drop `assegnazione` from the copied map and no longer fix the
+  model configurations, so they hold with the map 0.3.0 and with earlier maps (run with the candidate registry and
+  with registry 0.11.0: OK).
+- `__version__` 0.5.0 in the three existing tools.
+- Section 10 no longer says that the agent joins the team at the highest level of its tasks when the map assigns by
+  role (Guide 1.0.0-rc.7 §7.1, «Team participation»).
+
+
 ## [0.4.0] - 2026-11-27
 
 Scope: Change Request CR-030 of the method project (work package WP-30E), "latest version everywhere".

@@ -250,7 +250,7 @@ class FallbackTests(unittest.TestCase):
 
     def run_generator(self, **fields):
         m = json.loads(read(self.map))
-        for k in ("fallback_indicativo", "fallback_eccezione"): m.pop(k, None)
+        for k in ("fallback_indicativo", "fallback_eccezione", "assegnazione"): m.pop(k, None)  # legacy fallback text, maps before 0.3.0
         m.update(fields)
         write(self.map, json.dumps(m, ensure_ascii=False))
         return subprocess.run([sys.executable, os.path.join(self.sb.reg, "_strumenti", "attiva_profilo.py"),
@@ -270,8 +270,9 @@ class FallbackTests(unittest.TestCase):
         self.assertEqual(sec.count("fuori catalogo"), 2)
         self.assertNotIn("eccezione", sec)
         self.assertNotIn("indicativo", sec)
-        self.assertTrue(sec.rstrip().endswith("| — | Qualsiasi task fuori catalogo | — | SD4 Lead (ripiego) | `opus` · `high` | "
-                                              "`gpt-6.2-astra` · `high` | Claude Opus 5.5 |\n<!-- catalogo:fine -->"), sec[-300:])
+        last = sec.rstrip().split("\n")[-2]  # configurations come from the map in use, not fixed here
+        self.assertTrue(last.startswith("| — | Qualsiasi task fuori catalogo | — | SD4 Lead (ripiego) | "), sec[-300:])
+        self.assertTrue(sec.rstrip().endswith("<!-- catalogo:fine -->"), sec[-300:])
 
     def test_indicative_fallback_with_exception(self):
         sec = self.generate(fallback="SD3", fallback_indicativo=True,
@@ -280,9 +281,9 @@ class FallbackTests(unittest.TestCase):
                       "che per natura sono di livello Lead (architettura, sicurezza) partono da **SD4**, "
                       "valore indicativo anch'esso. ", sec)
         self.assertIn("| — | Task fuori catalogo, salvo l'eccezione della riga seguente | — | "
-                      "SD3 Senior (ripiego indicativo, lo fissa il mandato) | `sonnet` · `high` |", sec)
+                      "SD3 Senior (ripiego indicativo, lo fissa il mandato) | ", sec)
         self.assertIn("| — | Task fuori catalogo che per natura è di livello Lead: architettura, sicurezza | — | "
-                      "SD4 Lead (ripiego indicativo, eccezione) | `opus` · `high` |", sec)
+                      "SD4 Lead (ripiego indicativo, eccezione) | ", sec)
         self.assertNotIn("Qualsiasi task fuori catalogo", sec)
 
     def test_fixed_fallback_with_exception(self):

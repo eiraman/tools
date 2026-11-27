@@ -16,7 +16,7 @@ dal livello dell'eccezione, che è indicativo anch'esso quando lo è il ripiego.
 essere più alto del ripiego. Senza questi due campi il testo generato è quello delle versioni precedenti."""
 import json, os, re, sys
 
-__version__ = "0.4.0"
+__version__ = "0.5.0"
 if __name__ == "__main__" and sys.argv[1:] == ["--version"]:  # before the Seniority map is read
     print(f"attiva_profilo.py {__version__}"); sys.exit(0)
 
@@ -37,7 +37,39 @@ def cfg(lv):
 def cell(x):
     return str(x or "").replace("|", "\\|").replace("\n", " ")
 
+TIPI = {"procedura", "esperienza", "nuovo"}
+ORACOLI = {"deterministico", "test", "rubrica", "nessuno"}
+
+def per_ruolo():
+    """Vero se la mappa assegna il livello per ruolo (registro 0.12.0, CR-033): ogni task si esegue al livello del ruolo."""
+    return SEN.get("assegnazione") == "ruolo"
+
+def revisore(lv):
+    r = LIV[lv].get("rivisto_da")
+    return r if r else "?"
+
+def tabella_ruolo(p):
+    s = p.get("seniority", {}); lv = s.get("ruolo")
+    if lv not in LIV:
+        raise MappaNonValida("profilo.json: `seniority.ruolo` deve essere un livello della mappa")
+    righe = ["| ID | Task | Deliverable | Livello | Tipo | Oracolo | Classe di rischio | Claude Code (model · effort) | Codex (model · reasoning) | GitHub Copilot (model) |",
+             "|---|---|---|---|---|---|---|---|---|---|"]
+    for t in p["catalogo"]:
+        c = cfg(t["seniority"])
+        righe.append(f"| {cell(t['id'])} | {cell(t['task'])} | {cell(t.get('deliverable'))} | {t['seniority']} {LIV[t['seniority']]['nome']} | "
+                     f"{cell(t.get('tipo'))} | {cell(t.get('oracolo'))} | {'sì' if t.get('classe_rischio') else 'no'} | {c[0]} | {c[1]} | {c[2]} |")
+    rv = revisore(lv)
+    rv_txt = f"**{rv} {LIV[rv]['nome']}**" if rv in LIV else f"**{rv}**"
+    testa = (f"Livello del ruolo: **{lv} {LIV[lv]['nome']}**. Il Coordinatore AI attiva ogni run al livello del ruolo, o al gradino che la "
+             f"promozione assegna secondo la causa registrata del fallimento (scala in `_seniority/SENIORITY.md`); la promozione è una rara eccezione. "
+             f"Un task fuori catalogo si esegue al livello del ruolo. Chi rivede questo lavoro lavora un livello sopra: {rv_txt}; "
+             f"per i task della classe di rischio la revisione è sempre completa e su un modello diverso, per gli altri può essere a campione. "
+             f"Configurazioni dalla mappa `_seniority/seniority.json` (versione {SEN['versione']}), da riverificare a ogni cambio di modello.")
+    return testa + "\n\n" + "\n".join(righe)
+
 def tabella(p):
+    if per_ruolo():
+        return tabella_ruolo(p)
     righe = ["| ID | Task | Deliverable | Livello | Claude Code (model · effort) | Codex (model · reasoning) | GitHub Copilot (model) |",
              "|---|---|---|---|---|---|---|"]
     for t in p["catalogo"]:
@@ -122,6 +154,9 @@ def main(a):
             except MappaNonValida as ex: sys.exit(str(ex))
             print("catalogo scritto:", d)
         return
+    if len(a) >= 2 and a[1] == "ruolo":
+        a = list(a); p0 = json.load(open(os.path.join(a[0], "profilo.json"), encoding="utf-8"))
+        a[1] = (p0.get("seniority") or {}).get("ruolo") or ""
     if len(a) < 4 or a[2] != "--strumento" or a[1] not in LIV:
         sys.exit(__doc__)
     if a[1] == "SD5" and "--motivo" not in a:
