@@ -9,7 +9,7 @@ corrente, risalendo dalla cartella dello strumento fino alla radice del reposito
 dalla variabile EIRAMAN_DENY_FILE. Se manca, restano attivi i soli pattern generici."""
 import json, os, re, sys
 
-__version__ = "0.6.0"
+__version__ = "0.6.1"
 
 SEZIONI = ["Identità e scopo", "Competenze di base e metodologie", "Responsabilità", "Azioni consentite",
            "Azioni vietate", "Regole di comunicazione", "Repository documentale", "Limiti dichiarati",
@@ -17,6 +17,7 @@ SEZIONI = ["Identità e scopo", "Competenze di base e metodologie", "Responsabil
 # Le due sole sezioni che un profilo può non avere: un profilo governato da leggi (Manager AI, CR-035) non elenca permessi né divieti.
 # Le dichiara in `sezioni_assenti`, con `sezioni_assenti_motivo`.
 SEZIONI_OMISSIBILI = ["Azioni consentite", "Azioni vietate"]
+ID_SENZA_ELENCHI = ("manager-ai",)   # elenco chiuso: l'eccezione vale solo per questi profili (cartella `governo/manager-ai`)
 CAMPI = ["id", "nome", "versione", "metodo", "stato", "piramide", "fasi", "descrizione_breve", "competenze_fonti",
          "motori", "ragionamento", "seniority", "catalogo", "mode_role", "unit_cost", "strumenti_deterministici",
          "scritture_consentite", "do_riservati", "qualificazione"]
@@ -83,6 +84,13 @@ def check(d):
         assenti = []
     if assenti and not str(json.load(open(js, encoding="utf-8")).get("sezioni_assenti_motivo") or "").strip():
         err.append("profilo.json: `sezioni_assenti` senza `sezioni_assenti_motivo`")
+    try:
+        pid = json.load(open(js, encoding="utf-8")).get("id")
+    except Exception:
+        pid = None
+    if assenti and pid not in ID_SENZA_ELENCHI:
+        err.append("profilo.json: `sezioni_assenti` è ammessa solo per " + ", ".join(ID_SENZA_ELENCHI) + f", non per «{pid}»")
+        assenti = []
     attese = [s for s in SEZIONI if s not in assenti]
     heads = re.findall(r"^##\s+\d+\.\s+(.+?)\s*$", t, re.M)
     for i, s in enumerate(attese):

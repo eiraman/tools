@@ -10,7 +10,7 @@ kit di un progetto (`tools/` accanto a `role-profiles/`: `../role-profiles/_dial
 Esce con 1 se un messaggio non rispetta il formato: un messaggio respinto non si consegna (Guida §12)."""
 import json, os, re, sys
 
-__version__ = "0.6.0"
+__version__ = "0.6.1"
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 def percorso_wire():

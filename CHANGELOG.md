@@ -13,6 +13,13 @@ repository share one version, exposed as `__version__` and by `--version`.
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-11-28 (local candidate, not released)
+
+Bump: PATCH. Independent review of CR-035.
+
+### Changed
+- `valida_profilo.py`: `sezioni_assenti` is accepted only for a closed list of profile ids (today `manager-ai`); for any other profile it is refused with a message, so the exception cannot spread. New test. One version for all tools.
+
 ## [0.6.0] - 2026-11-28 (local candidate, not released)
 
 Scope: Change Request CR-035 of the method project (the AI Manager, proposal of 28/11/2026, section 6 and 7). Written

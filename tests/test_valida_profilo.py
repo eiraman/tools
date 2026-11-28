@@ -351,6 +351,15 @@ class LawsProfileTests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("`sezioni_assenti` può contenere solo", out)
 
+    def test_exception_is_refused_for_another_profile(self):
+        other = os.path.join(os.path.dirname(self.dst), "altro-ruolo")
+        os.rename(self.dst, other)
+        js = os.path.join(other, "profilo.json")
+        d = json.loads(read(js)); d["id"] = "altro-ruolo"; write(js, json.dumps(d, ensure_ascii=False, indent=2))
+        code, out = self.sb.run([other])
+        self.assertEqual(code, 1)
+        self.assertIn("`sezioni_assenti` è ammessa solo per manager-ai", out)
+
     def test_declaration_needs_a_reason(self):
         self.edit_json(lambda d: d.pop("sezioni_assenti_motivo"))
         code, out = self.sb.run([self.dst])
