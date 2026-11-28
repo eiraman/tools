@@ -10,7 +10,7 @@ kit di un progetto (`tools/` accanto a `role-profiles/`: `../role-profiles/_dial
 Esce con 1 se un messaggio non rispetta il formato: un messaggio respinto non si consegna (Guida §12)."""
 import json, os, re, sys
 
-__version__ = "0.6.1"
+__version__ = "0.6.2"
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 def percorso_wire():
@@ -47,7 +47,8 @@ def check(testo, W):
         k, v = c.groups()
         if k not in W["campi"]: err.append(f"riga {i}: campo «{k}» non ammesso"); continue
         ordine.append(k)
-        if len(v) > W["limiti"]["campo_caratteri"]: err.append(f"riga {i}: campo {k} oltre {W['limiti']['campo_caratteri']} caratteri")
+        lim = W["limiti"].get("campo_caratteri_" + k, W["limiti"]["campo_caratteri"])     # IN può essere più lungo: tutti i file che servono al ruolo (CR-037)
+        if len(v) > lim: err.append(f"riga {i}: campo {k} oltre {lim} caratteri")
         if k == "VRD" and v.split()[0] not in W["verdetti"]: err.append(f"riga {i}: verdetto «{v.split()[0]}» non ammesso")
         if k == "DX" and v.split()[0] not in W["diagnosi"]: err.append(f"riga {i}: diagnosi «{v.split()[0]}» non ammessa")
         senza = libero(v)

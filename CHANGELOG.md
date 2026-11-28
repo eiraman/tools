@@ -13,6 +13,13 @@ repository share one version, exposed as `__version__` and by `--version`.
 
 ## [Unreleased]
 
+## [0.6.2] - 2026-11-28 (local candidate, not released)
+
+Bump: PATCH. Change Request CR-037 (Discovery and Design as iterations).
+
+### Changed
+- `valida_wire.py`: a field may have its own limit in `_dialetto/wire.json` (`limiti.campo_caratteri_<FIELD>`, e.g. `campo_caratteri_IN`: 2400), so an order can list every file the role needs. The other tools change version number only.
+
 ## [0.6.1] - 2026-11-28 (local candidate, not released)
 
 Bump: PATCH. Independent review of CR-035.
