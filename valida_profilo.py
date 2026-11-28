@@ -9,17 +9,20 @@ corrente, risalendo dalla cartella dello strumento fino alla radice del reposito
 dalla variabile EIRAMAN_DENY_FILE. Se manca, restano attivi i soli pattern generici."""
 import json, os, re, sys
 
-__version__ = "0.5.0"
+__version__ = "0.6.0"
 
 SEZIONI = ["Identità e scopo", "Competenze di base e metodologie", "Responsabilità", "Azioni consentite",
            "Azioni vietate", "Regole di comunicazione", "Repository documentale", "Limiti dichiarati",
            "Suite di qualificazione", "Catalogo dei task e Seniority Digitale"]
+# Le due sole sezioni che un profilo può non avere: un profilo governato da leggi (Manager AI, CR-035) non elenca permessi né divieti.
+# Le dichiara in `sezioni_assenti`, con `sezioni_assenti_motivo`.
+SEZIONI_OMISSIBILI = ["Azioni consentite", "Azioni vietate"]
 CAMPI = ["id", "nome", "versione", "metodo", "stato", "piramide", "fasi", "descrizione_breve", "competenze_fonti",
          "motori", "ragionamento", "seniority", "catalogo", "mode_role", "unit_cost", "strumenti_deterministici",
          "scritture_consentite", "do_riservati", "qualificazione"]
 # `metodo` cita la Guida Eiraman con la versione: «The Eiraman Guide X.Y.Z[-rc.N][; sezioni]» (VERSIONING §5).
 METODO = re.compile(r"^The Eiraman Guide \d+\.\d+\.\d+(-rc\.\d+)?(; \S.*)?$")
-STATI_IT = ["bozza non qualificata", "qualificato"]
+STATI_IT = ["bozza non qualificata", "qualificato", "sostituito"]
 STATI_EN = ["draft", "qualified", "maintained", "suspended"]
 STATI = STATI_IT + STATI_EN
 # Lo stato si cerca solo nella riga di stato («Stato: …» o «Status: …»), non in tutto il testo.
@@ -71,10 +74,22 @@ def check(d):
         if not os.path.isfile(f): err.append(f"manca {os.path.basename(f)}")
     if err: return err
     t = open(md, encoding="utf-8").read()
+    try:
+        assenti = (json.load(open(js, encoding="utf-8")).get("sezioni_assenti") or [])
+    except Exception:
+        assenti = []
+    if not isinstance(assenti, list) or any(a not in SEZIONI_OMISSIBILI for a in assenti):
+        err.append("profilo.json: `sezioni_assenti` può contenere solo " + " e ".join(f"«{x}»" for x in SEZIONI_OMISSIBILI))
+        assenti = []
+    if assenti and not str(json.load(open(js, encoding="utf-8")).get("sezioni_assenti_motivo") or "").strip():
+        err.append("profilo.json: `sezioni_assenti` senza `sezioni_assenti_motivo`")
+    attese = [s for s in SEZIONI if s not in assenti]
     heads = re.findall(r"^##\s+\d+\.\s+(.+?)\s*$", t, re.M)
-    for i, s in enumerate(SEZIONI):
+    for i, s in enumerate(attese):
         if s not in heads: err.append(f"PROFILO.md: manca la sezione «{s}»")
-    if heads[:len(SEZIONI)] != SEZIONI and not err: err.append("PROFILO.md: sezioni fuori ordine")
+    for s in assenti:
+        if s in heads: err.append(f"PROFILO.md: la sezione «{s}» è dichiarata assente in profilo.json ma c'è")
+    if heads[:len(attese)] != attese and not err: err.append("PROFILO.md: sezioni fuori ordine")
     if not stato_presente(t): err.append("PROFILO.md: stato mancante")
     for m in re.finditer(r"^##\s+\d+\.\s+(.+?)\s*$\n(.*?)(?=^##\s|\Z)", t, re.M | re.S):
         if len(m.group(2).strip()) < 40: err.append(f"PROFILO.md: sezione «{m.group(1)}» vuota o troppo breve")
@@ -124,7 +139,10 @@ def check(d):
         try:
             sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
             import attiva_profilo
-            if m10.group(1) != attiva_profilo.tabella(p):
+            # Il numero di versione della mappa è un'etichetta, non un contenuto: una mappa che cambia solo la riga di un livello
+            # non invalida le sezioni 10 dei profili degli altri livelli (cambiano le celle, che si confrontano ancora).
+            norm = lambda x: re.sub(r"\(versione \d+\.\d+\.\d+\)", "(versione X)", x)
+            if norm(m10.group(1)) != norm(attiva_profilo.tabella(p)):
                 err.append("PROFILO.md: la sezione 10 non corrisponde al catalogo di profilo.json o alla mappa: rigenerarla con attiva_profilo.py --scrivi-catalogo")
         except Exception as ex:
             err.append(f"PROFILO.md: impossibile confrontare la sezione 10 ({ex.__class__.__name__})")

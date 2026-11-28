@@ -318,5 +318,66 @@ class FallbackTests(unittest.TestCase):
         self.assertIn("| — | Qualsiasi task fuori catalogo | — | SD3 Senior (ripiego indicativo, lo fissa il mandato) |", sec)
 
 
+@unittest.skipUnless(HAS_REGISTRY and os.path.isdir(os.path.join(REGISTRY, "governo", "manager-ai")),
+                     f"governo/manager-ai not found in {REGISTRY}")
+class LawsProfileTests(unittest.TestCase):
+    """A profile governed by laws (the AI Manager, CR-035) may omit «Azioni consentite» and «Azioni vietate», and only those."""
+
+    def setUp(self):
+        self.sb = Sandbox()
+        self.dst = self.sb.copy_profile("governo/manager-ai")
+        self.js = os.path.join(self.dst, "profilo.json")
+        self.md = os.path.join(self.dst, "PROFILO.md")
+
+    def tearDown(self):
+        self.sb.close()
+
+    def edit_json(self, fn):
+        d = json.loads(read(self.js)); fn(d); write(self.js, json.dumps(d, ensure_ascii=False, indent=2))
+
+    def test_profile_without_lists_passes(self):
+        code, out = self.sb.run([self.dst])
+        self.assertEqual(code, 0, out)
+
+    def test_sections_are_required_without_the_declaration(self):
+        self.edit_json(lambda d: (d.pop("sezioni_assenti"), d.pop("sezioni_assenti_motivo")))
+        code, out = self.sb.run([self.dst])
+        self.assertEqual(code, 1)
+        self.assertIn("manca la sezione «Azioni consentite»", out)
+
+    def test_only_the_two_sections_can_be_omitted(self):
+        self.edit_json(lambda d: d.update(sezioni_assenti=["Azioni consentite", "Responsabilità"]))
+        code, out = self.sb.run([self.dst])
+        self.assertEqual(code, 1)
+        self.assertIn("`sezioni_assenti` può contenere solo", out)
+
+    def test_declaration_needs_a_reason(self):
+        self.edit_json(lambda d: d.pop("sezioni_assenti_motivo"))
+        code, out = self.sb.run([self.dst])
+        self.assertEqual(code, 1)
+        self.assertIn("senza `sezioni_assenti_motivo`", out)
+
+    def test_declared_absent_section_that_is_present_fails(self):
+        edit(self.md, lambda t: t.replace("## 6. Regole di comunicazione", "## 4. Azioni consentite\n\nUn elenco di azioni che nessuna legge richiede, scritto per errore.\n\n## 6. Regole di comunicazione"))
+        code, out = self.sb.run([self.dst])
+        self.assertEqual(code, 1)
+        self.assertIn("dichiarata assente in profilo.json ma c'è", out)
+
+    def test_superseded_state_is_accepted(self):
+        self.edit_json(lambda d: d.update(stato="sostituito"))
+        edit(self.md, lambda t: t.replace("Stato: **bozza non qualificata**", "Stato: **sostituito**"))
+        code, out = self.sb.run([self.dst])
+        self.assertEqual(code, 0, out)
+
+    def test_map_version_label_is_not_compared_but_cells_are(self):
+        edit(self.md, lambda t: re.sub(r"\(versione \d+\.\d+\.\d+\)", "(versione 9.9.9)", t))
+        code, out = self.sb.run([self.dst])
+        self.assertEqual(code, 0, out)
+        edit(self.md, lambda t: t.replace("`claude-fable-5-2` · `medium`", "`opus` · `low`"))
+        code, out = self.sb.run([self.dst])
+        self.assertEqual(code, 1)
+        self.assertIn("la sezione 10 non corrisponde", out)
+
+
 if __name__ == "__main__":
     unittest.main()

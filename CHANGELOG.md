@@ -13,6 +13,26 @@ repository share one version, exposed as `__version__` and by `--version`.
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-11-28 (local candidate, not released)
+
+Scope: Change Request CR-035 of the method project (the AI Manager, proposal of 28/11/2026, section 6 and 7). Written
+against: The Eiraman Guide 1.0.0-rc.7 (local candidate, RFC 0007; the Guide does not change). Depends on: role-profiles
+(local candidate: `governo/manager-ai` 0.1.0, map `_seniority/seniority.json` 0.4.0, `_dialetto/wire.json` 0.4.0). Version
+bump: MINOR: new accepted forms, compatible with the earlier profiles.
+
+### Added
+- `valida_profilo.py`: a profile governed by laws instead of lists of permissions (the AI Manager) may omit the two sections
+  «Azioni consentite» and «Azioni vietate», declaring them in `profilo.json` (`sezioni_assenti`, with
+  `sezioni_assenti_motivo`). Only those two sections can be omitted; a declared section that is still there, or a missing
+  reason, fails. The state «sostituito» is accepted (a superseded profile stays in the registry, nothing is deleted).
+
+### Changed
+- `valida_profilo.py`: the comparison of section 10 with the catalogue no longer looks at the map version number inside
+  «(versione X.Y.Z)»: it is a label, and a map that changes one level (SD4) does not invalidate the generated section of the
+  profiles of the other levels. The cells (model, effort, fallback) are still compared.
+- `valida_wire.py`, `attiva_profilo.py`, `release_diff.py`: version number only (one version for all tools); `valida_wire.py`
+  reads the senders from `wire.json`, so the sender `manager-ai` needs no change.
+
 ## [0.5.0] - 2026-11-27
 
 Scope: Change Request CR-033 of the method project (Digital Seniority as a pyramid, decisions D11-D23). Written
