@@ -17,7 +17,7 @@ permissions:
 
 env:
   PROFILES_REPO: eiraman/role-profiles
-  PROFILES_REF: "bd21d9aedd8ffc9085b3dfcb78fab287925ba1d3" # role-profiles 0.12.0 (candidate; must be the published commit before release)
+  PROFILES_REF: "0a6d51b73da0aa9327ca0cb67f596489c75b34e8" # role-profiles 0.12.0 (candidate; must be the published commit before release)
 
 jobs:
   unittest:

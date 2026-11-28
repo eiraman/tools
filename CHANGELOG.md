@@ -17,14 +17,16 @@ repository share one version, exposed as `__version__` and by `--version`.
 
 Bump: PATCH. Change Request CR-037 (Discovery and Design as iterations); alignment to the final text of The
 Eiraman Guide 1.0.0-rc.7 (CR-041, WP-41B). Written against: The Eiraman Guide 1.0.0-rc.7 (RFC 0007 and RFC 0008; the
-Guide does not change for the tools). Depends on: role-profiles 0.12.0 (candidate `bd21d9a`). Version: stays 0.6.2,
-because it is still a local candidate that no release has carried (the last release is 0.4.0); the changes below touch
-no behaviour of the tools (VERSIONING.md, section 2.3: nothing to bump for tests, baseline and references).
+Guide does not change for the tools). Depends on: role-profiles 0.12.0 (candidate `0a6d51b`). Version: stays 0.6.2,
+because it is still a local candidate that no release has carried (the last release is 0.4.0): the per-field limit of
+`valida_wire.py` below is a new behaviour, compatible with the earlier `wire.json`, and the other changes are tests,
+baseline, references and documentation (VERSIONING.md, sections 2.2 and 2.3).
 
 ### Changed
 - `valida_wire.py`: a field may have its own limit in `_dialetto/wire.json` (`limiti.campo_caratteri_<FIELD>`, e.g. `campo_caratteri_IN`: 2400), so an order can list every file the role needs. The other tools change version number only.
-- `.github/workflows/tests.yml`: `PROFILES_REF` is the commit of the registry candidate `bd21d9a` (role-profiles 0.12.0;
+- `.github/workflows/tests.yml`: `PROFILES_REF` is the commit of the registry candidate `0a6d51b` (role-profiles 0.12.0;
   it must be the published commit before release).
+- `tests/test_valida_wire.py`: new test of the limit of the field `IN` (2,400 characters pass, 2,401 fail, the other fields keep 800).
 - `tests/baseline_registro.txt` and `tests/test_valida_profilo.py`: the baseline is the 51 standard profiles of the
   candidate registry (the 49 of before, plus `governo/interprete`, superseded, and `governo/manager-ai`; the two
   templates of `_modello/` are not in the baseline, as before); the test of the map version label uses the SD4 cell

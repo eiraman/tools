@@ -35,6 +35,11 @@ class WireTest(unittest.TestCase):
         self.assertTrue(any("verdetto" in x for x in e) and any("diagnosi" in x for x in e))
     def test_length(self):
         self.assertTrue(any("oltre 800" in x for x in vw.check(HEAD + "RES: " + "x" * 801 + "\n", W)))
+    def test_per_field_limit_for_in(self):
+        w = dict(W, limiti=dict(W["limiti"], campo_caratteri_IN=2400))
+        self.assertEqual(vw.check(HEAD + "IN: " + "x" * 2400 + "\n", w), [])
+        self.assertTrue(any("campo IN oltre 2400" in x for x in vw.check(HEAD + "IN: " + "x" * 2401 + "\n", w)))
+        self.assertTrue(any("oltre 800" in x for x in vw.check(HEAD + "RES: " + "x" * 801 + "\n", w)))
     def test_unknown_field(self):
         self.assertTrue(any("non ammesso" in x for x in vw.check(HEAD + "FOO: bar\n", W)))
 
