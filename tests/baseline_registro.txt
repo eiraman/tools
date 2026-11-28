@@ -27,6 +27,8 @@ OK   ./finops/finops-for-ai
 OK   ./finops/finops-forecast-budget
 OK   ./finops/finops-practitioner
 OK   ./finops/finops-rate-optimization
+OK   ./governo/interprete
+OK   ./governo/manager-ai
 OK   ./governo/revisore-ai
 OK   ./governo/revisore-architettura-applicativa-dati
 OK   ./governo/revisore-architettura-cloud

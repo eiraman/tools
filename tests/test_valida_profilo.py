@@ -88,7 +88,8 @@ class UnitTests(unittest.TestCase):
 
     def test_metodo_cites_the_guide_with_a_version(self):
         ok = ("The Eiraman Guide 1.0.0", "The Eiraman Guide 1.0.0-rc.6",
-              "The Eiraman Guide 1.0.0-rc.6; §3 e §7 (regole), §7.1 «Fallback»")
+              "The Eiraman Guide 1.0.0-rc.6; §3 e §7 (regole), §7.1 «Fallback»",
+              "The Eiraman Guide 1.0.0-rc.7", "The Eiraman Guide 1.0.0-rc.7; §7.1 «Fallback»")
         no = ("Eiraman 0.3", "Specifica Eiraman 0.3; §4", "The Eiraman Guide", "The Eiraman Guide 1.0",
               "The Eiraman Guide rc.6", "The Eiraman Guide 1.0.0-beta.1", "The Eiraman Guide 1.0.0;",
               "the eiraman guide 1.0.0", "The Eiraman Guide 1.0.0\n", "The Eiraman Guide 1.0.0; ", "The Eiraman Guide 1.0.0;   ", "Specifica Eiraman 0.3 (The Eiraman Guide 1.0.0-rc.6)", "")
@@ -121,7 +122,7 @@ class RegistryTests(unittest.TestCase):
 
     def test_all_profiles_match_baseline(self):
         dirs = baseline_dirs()
-        self.assertEqual(len(dirs), 49)
+        self.assertEqual(len(dirs), 51)
         code, out = self.sb.run(dirs, deny_file=os.environ.get("EIRAMAN_DENY_FILE"), cwd=REGISTRY)
         self.assertEqual(code, 0, out)
         self.assertEqual(out, read(BASELINE))
@@ -382,7 +383,7 @@ class LawsProfileTests(unittest.TestCase):
         edit(self.md, lambda t: re.sub(r"\(versione \d+\.\d+\.\d+\)", "(versione 9.9.9)", t))
         code, out = self.sb.run([self.dst])
         self.assertEqual(code, 0, out)
-        edit(self.md, lambda t: t.replace("`claude-fable-5-2` · `medium`", "`opus` · `low`"))
+        edit(self.md, lambda t: t.replace("`opus` · `high`", "`opus` · `low`"))
         code, out = self.sb.run([self.dst])
         self.assertEqual(code, 1)
         self.assertIn("la sezione 10 non corrisponde", out)

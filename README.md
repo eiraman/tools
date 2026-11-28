@@ -5,9 +5,10 @@ Command-line tools for Eiraman Role Profiles. Python 3, standard library only.
 
 - `valida_profilo.py` checks a Role Profile folder: the two files (`PROFILO.md`, `profilo.json`), required sections and fields, the status, the qualification suite, the task catalogue, and forbidden content.
 - `attiva_profilo.py` writes section 10 (task catalogue) of `PROFILO.md` and produces the activation file of a profile at a Digital Seniority level.
+- `valida_wire.py` checks the format of a message in the agent dialect (Eiraman Wire) against `_dialetto/wire.json` of the registry.
 - `release_diff.py` reports the differences between two Git refs of any repository, for the independent scope review of a release ([community/RELEASING.md](https://github.com/eiraman/community/blob/main/RELEASING.md)).
 
-All tools share one version (`__version__`, printed by `--version`); changes are in [CHANGELOG.md](CHANGELOG.md).
+All tools share one version (`__version__`, printed by `--version`); changes are in [CHANGELOG.md](CHANGELOG.md). They are written against The Eiraman Guide 1.0.0-rc.7; the check of the `metodo` field accepts any version of the Guide, not only that one.
 
 ## Layout
 
@@ -33,8 +34,8 @@ Accepted statuses: `draft`, `qualified`, `maintained`, `suspended`, and the Ital
 
 ```sh
 python3 release_diff.py <repo> <old-ref> <new-ref> [--json] [--max-lines N]
-python3 release_diff.py ../guide v1.0.0-rc.5 HEAD          # text report (rc.6 not yet tagged: HEAD)
-python3 release_diff.py ../guide v1.0.0-rc.5 HEAD --json   # the same report as JSON
+python3 release_diff.py ../guide v1.0.0-rc.6 HEAD          # text report (rc.7 not yet tagged: HEAD)
+python3 release_diff.py ../guide v1.0.0-rc.6 HEAD --json   # the same report as JSON
 ```
 
 `release_diff.py` does not need the registry layout: it reads any Git repository. Between `<old-ref>` (the
@@ -71,7 +72,7 @@ If none exists, only the generic patterns apply.
 cd tests && python3 -m unittest -v
 ```
 
-`test_release_diff.py` builds throwaway Git repositories and needs `git`; `test_versions.py` checks that the tools share one version, equal to the latest release in `CHANGELOG.md`. The registry tests need the Role Profile registry: by default a checkout of the `role-profiles` repository next to this one (`../role-profiles`); set `EIRAMAN_REGISTRY` to use another path. Without a registry they are skipped. `tests/baseline_registro.txt` holds the expected output for the 49 standard profiles of the pinned registry.
+`test_release_diff.py` builds throwaway Git repositories and needs `git`; `test_versions.py` checks that the tools share one version, equal to the latest release in `CHANGELOG.md`. The registry tests need the Role Profile registry: by default a checkout of the `role-profiles` repository next to this one (`../role-profiles`); set `EIRAMAN_REGISTRY` to use another path. Without a registry they are skipped. `tests/baseline_registro.txt` holds the expected output for the 51 standard profiles of the pinned registry.
 
 ## Licence
 
