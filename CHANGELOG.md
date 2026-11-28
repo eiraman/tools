@@ -13,12 +13,12 @@ repository share one version, exposed as `__version__` and by `--version`.
 
 ## [Unreleased]
 
-## [0.6.2] - 2026-11-28 (local candidate, not released)
+## [0.6.2] - 2026-11-28
 
 Bump: PATCH. Change Request CR-037 (Discovery and Design as iterations); alignment to the final text of The
 Eiraman Guide 1.0.0-rc.7 (CR-041, WP-41B). Written against: The Eiraman Guide 1.0.0-rc.7 (RFC 0007 and RFC 0008; the
 Guide does not change for the tools). Depends on: role-profiles 0.12.0 (commit `ba1b92e`). Version: stays 0.6.2,
-because it is still a local candidate that no release has carried (the last release is 0.4.0): the per-field limit of
+because no release carried 0.5.0–0.6.1 (the previous release is 0.4.0): the per-field limit of
 `valida_wire.py` below is a new behaviour, compatible with the earlier `wire.json`, and the other changes are tests,
 baseline, references and documentation (VERSIONING.md, sections 2.2 and 2.3).
 
@@ -35,17 +35,21 @@ baseline, references and documentation (VERSIONING.md, sections 2.2 and 2.3).
 - `README.md`: rc.7 as the Guide the tools are written against, `valida_wire.py` listed, 51 profiles in the
   baseline, `release_diff.py` examples from `v1.0.0-rc.6`.
 
-## [0.6.1] - 2026-11-28 (local candidate, not released)
+## [0.6.1] - 2026-11-28
+
+Not released on its own: included in 0.6.2.
 
 Bump: PATCH. Independent review of CR-035.
 
 ### Changed
 - `valida_profilo.py`: `sezioni_assenti` is accepted only for a closed list of profile ids (today `manager-ai`); for any other profile it is refused with a message, so the exception cannot spread. New test. One version for all tools.
 
-## [0.6.0] - 2026-11-28 (local candidate, not released)
+## [0.6.0] - 2026-11-28
+
+Not released on its own: included in 0.6.2.
 
 Scope: Change Request CR-035 of the method project (the AI Manager, proposal of 28/11/2026, section 6 and 7). Written
-against: The Eiraman Guide 1.0.0-rc.7 (local candidate, RFC 0007; the Guide does not change). Depends on: role-profiles
+against: The Eiraman Guide 1.0.0-rc.7 (RFC 0007). Depends on: role-profiles
 (local candidate: `governo/manager-ai` 0.1.0, map `_seniority/seniority.json` 0.4.0, `_dialetto/wire.json` 0.4.0). Version
 bump: MINOR: new accepted forms, compatible with the earlier profiles.
 
